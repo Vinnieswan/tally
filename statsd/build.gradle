@@ -21,8 +21,8 @@
 description = 'tally StatsD reporter'
 
 dependencies {
-    compile('com.datadoghq:java-dogstatsd-client:2.3')
-    compile project(path: ':tally-core', configuration: 'jmhFixturesUsageCompile')
+    implementation('com.datadoghq:java-dogstatsd-client:2.3')
+    implementation project(path: ':tally-core', configuration: 'jmhFixturesUsageCompile')
 }
 
 sourceSets {
@@ -35,7 +35,7 @@ sourceSets {
 }
 
 task runJmhTests(type: JavaExec, dependsOn: jmhClasses) {
-    main = 'org.openjdk.jmh.Main'
+    mainClass.set('org.openjdk.jmh.Main')
     classpath = sourceSets.jmh.compileClasspath + sourceSets.jmh.runtimeClasspath
     def resultFilePath = project.properties.get('output', 'benchmark-tests.txt')
     def resultFile = file(resultFilePath)

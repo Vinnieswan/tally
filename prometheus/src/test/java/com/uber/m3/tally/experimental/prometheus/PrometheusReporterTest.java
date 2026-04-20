@@ -33,7 +33,7 @@ import org.junit.experimental.runners.Enclosed;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 import org.junit.runners.Parameterized;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
@@ -326,7 +326,7 @@ public class PrometheusReporterTest {
             metricValue = getMetricSample(registry, "test", tags, null);
             Assert.assertThat(metricValue, is(42d));
             // make sure that gauge with the same tag keys registered only once
-            Mockito.verify(registry, times(1)).register(Matchers.any());
+            Mockito.verify(registry, times(1)).register(ArgumentMatchers.any());
 
             // make sure that gauge with the same tag keys but different tags values registered only once but report
             // separate metrics.
@@ -427,7 +427,7 @@ public class PrometheusReporterTest {
             metricValue = getMetricSample(registry, "test_count", tags, null);
             Assert.assertThat(metricValue, is(2d));
             // make sure that timer with the same tag keys registered only once
-            Mockito.verify(registry, times(1)).register(Matchers.any());
+            Mockito.verify(registry, times(1)).register(ArgumentMatchers.any());
 
             // make sure that timer with the same tag keys but different tags values registered only once but report
             // separate metrics.

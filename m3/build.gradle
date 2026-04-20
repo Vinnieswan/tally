@@ -19,17 +19,33 @@
 // THE SOFTWARE.
 
 plugins {
-    id "org.jruyi.thrift" version "0.4.0"
+    // The Thrift plugin is only used when regenerating generated sources via `-PgenThrift`.
+    // It is applied conditionally because the published 0.4.0 version fails Gradle 7's
+    // strict task-property validation (redundant getters on boolean properties).
+    id "org.jruyi.thrift" version "0.4.0" apply false
+}
+
+if (project.hasProperty('genThrift')) {
+    apply plugin: 'org.jruyi.thrift'
 }
 
 description = 'tally M3 reporter'
 
 dependencies {
-    compile('org.apache.thrift:libthrift:0.9.3')
-    compile project(path: ':tally-core', configuration: 'jmhFixturesUsageCompile')
+    implementation('org.apache.thrift:libthrift:0.9.3')
+    // Required by Thrift-generated sources (@javax.annotation.Generated); the
+    // common annotations API is no longer part of the JDK as of Java 11.
+    implementation('javax.annotation:javax.annotation-api:1.3.2')
+    implementation project(path: ':tally-core', configuration: 'jmhFixturesUsageCompile')
 }
 
 sourceSets {
+    main {
+        // Generated Thrift sources are committed under src/generated/java.
+        // Add them to the main source set explicitly so they are compiled even
+        // when the (opt-in) Thrift Gradle plugin is not applied.
+        java.srcDirs += ['src/generated/java']
+    }
     jmh {
         java.srcDirs = ['src/jmh/java']
         resources.srcDirs = ['src/jmh/resources']
@@ -40,7 +56,7 @@ sourceSets {
 }
 
 task runJmhTests(type: JavaExec, dependsOn: jmhClasses) {
-    main = 'org.openjdk.jmh.Main'
+    mainClass.set('org.openjdk.jmh.Main')
     classpath = sourceSets.jmh.compileClasspath + sourceSets.jmh.runtimeClasspath
     def resultFilePath = project.properties.get('output', 'benchmark-tests.txt')
     def resultFile = file(resultFilePath)
@@ -70,14 +86,12 @@ task runJmhTests(type: JavaExec, dependsOn: jmhClasses) {
 
 classes.finalizedBy(jmhClasses)
 
-compileThrift {
-    generator 'java', 'private-members'
+if (project.hasProperty('genThrift')) {
+    compileThrift {
+        generator 'java', 'private-members'
 
-    outputDir "${projectDir}/src/generated/java"
+        outputDir "${projectDir}/src/generated/java"
 
-    createGenFolder false
-
-    onlyIf {
-        project.hasProperty('genThrift')
+        createGenFolder false
     }
 }
