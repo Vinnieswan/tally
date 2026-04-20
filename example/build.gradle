@@ -22,10 +22,12 @@ description = 'tally example usage with print reporter'
 
 apply plugin: 'application'
 
-mainClassName = 'com.uber.m3.tally.example.PrintStatsReporterExample'
+application {
+    mainClass.set('com.uber.m3.tally.example.PrintStatsReporterExample')
+}
 
 dependencies {
-    compile project(':tally-core')
+    implementation project(':tally-core')
 }
 
 jar {

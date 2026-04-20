@@ -39,7 +39,12 @@
         <module name="InnerTypeLast"/>
         <module name="DeclarationOrder"/>
         <module name="ModifierOrder"/>
-        <module name="RedundantModifier"/>
+        <module name="RedundantModifier">
+            <!-- Explicit 'final' on try-with-resources variables is a valid
+                 readability choice; Checkstyle 10 flags it as redundant by
+                 default, so exclude the RESOURCE token. -->
+            <property name="tokens" value="METHOD_DEF, VARIABLE_DEF, ANNOTATION_FIELD_DEF, INTERFACE_DEF, CLASS_DEF, ENUM_DEF, CTOR_DEF"/>
+        </module>
 
         <!-- Empty block -->
         <module name="EmptyBlock">
