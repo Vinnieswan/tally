@@ -68,6 +68,11 @@ allprojects {
     test {
         testLogging.showStandardStreams = true
         testLogging.exceptionFormat = 'full'
+        // Log test lifecycle events so hangs are easy to pinpoint in CI output.
+        testLogging.events 'started', 'passed', 'skipped', 'failed'
+        // Cap each test task so a hung test fails the build instead of
+        // stalling the runner indefinitely.
+        timeout = java.time.Duration.ofMinutes(10)
     }
 
     jacoco {

@@ -44,6 +44,7 @@ public class MockM3Server implements AutoCloseable {
     private final CountDownLatch expectedMetricsLatch;
 
     private final Object startupMonitor = new Object();
+    private boolean started;
 
     private final TProcessor processor;
     private final TTransport transport;
@@ -76,6 +77,7 @@ public class MockM3Server implements AutoCloseable {
         TProtocol protocol = new TCompactProtocol.Factory().getProtocol(transport);
 
         synchronized (startupMonitor) {
+            started = true;
             startupMonitor.notifyAll();
         }
 
@@ -104,11 +106,20 @@ public class MockM3Server implements AutoCloseable {
     }
 
     /**
-     * Awaits for the server to be fully booted up
+     * Awaits for the server to be fully booted up. Guarded by a bounded wait
+     * (and a 'started' flag) so that the main thread cannot block forever if
+     * the server thread reaches notifyAll() before this method is called.
      */
     public void awaitStarting() throws InterruptedException {
         synchronized (startupMonitor) {
-            startupMonitor.wait();
+            long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(30);
+            while (!started) {
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
+                    throw new IllegalStateException("MockM3Server failed to start within 30 seconds");
+                }
+                startupMonitor.wait(remaining);
+            }
         }
     }
 
